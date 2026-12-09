@@ -150,15 +150,6 @@ async function shrinkImage(file){
   }
   throw new Error('الصورة كبيرة بعد الضغط. جرّب صورة أبسط أو قصّها الأول.');
 }
-function approximateLocation(){
-  return new Promise((resolve,reject)=>{
-    const unavailable=()=>reject(new Error('اسمح بمشاركة الموقع من إعدادات المتصفح والجهاز وحاول مرة أخرى.'));
-    if(!navigator.geolocation){unavailable();return;}
-    navigator.geolocation.getCurrentPosition(({coords})=>{
-      resolve({lat100:Math.round(coords.latitude*100),lng100:Math.round(coords.longitude*100)});
-    },unavailable,{enableHighAccuracy:false,timeout:10000,maximumAge:0});
-  });
-}
 function auditEvent(type, details={}){
   return {type,actorUid:firebaseAuth.currentUser.uid,actorEmail:firebaseAuth.currentUser.email,sessionId,createdAt:fs.serverTimestamp(),...details};
 }
@@ -184,10 +175,9 @@ async function login(identifier,password){
     const role=await fs.getDocFromServer(fs.doc(db,'auditRoles',user.uid));
     if(role.data()?.role==='owner'){await openOwnerDashboard(user);return;}
     if(role.data()?.role!=='staff')throw new Error('هذا الحساب غير مصرح له بدخول الإدارة.');
-    const location=await approximateLocation();
     sessionId=crypto.randomUUID();
     const token=await authSdk.getIdTokenResult(user);
-    await fs.setDoc(fs.doc(db,'auditLogs',sessionId),auditEvent('login',{location,authTime:token.claims.auth_time}));
+    await fs.setDoc(fs.doc(db,'auditLogs',sessionId),auditEvent('login',{authTime:token.claims.auth_time}));
     await openDashboard(user);
   }catch(error){
     sessionId=null;

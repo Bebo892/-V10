@@ -82,8 +82,9 @@ function renderEntry(data,location){
   card.append(row);
   if(data.type==='catalog_seed'||/^product_/.test(data.type))card.append(renderDetails(data));
   const {lat100,lng100}=location||{};
-  const valid=Number.isInteger(lat100)&&Number.isInteger(lng100);
-  card.append(item('p',valid?'مكان تسجيل الدخول التقريبي: '+(lat100/100).toFixed(2)+', '+(lng100/100).toFixed(2):'مكان تسجيل الدخول غير متاح.'));
+  if(Number.isInteger(lat100)&&Number.isInteger(lng100)){
+    card.append(item('p','مكان تسجيل الدخول التقريبي: '+(lat100/100).toFixed(2)+', '+(lng100/100).toFixed(2)));
+  }
   return card;
 }
 function clearEvents(){

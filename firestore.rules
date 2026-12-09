@@ -37,7 +37,8 @@ service cloud.firestore {
         && data.actorEmail is string && data.actorEmail == request.auth.token.email
         && idIsValid(data.sessionId) && data.createdAt == request.time
         && ((data.type == 'login' && eventId == data.sessionId
-              && hasFields(data, base, ['location','authTime']) && validLocation(data.location)
+              && hasFields(data, base.concat(['authTime']), ['location'])
+              && (!('location' in data) || validLocation(data.location))
               && data.authTime is int && data.authTime == request.auth.token.auth_time)
           || (data.type != 'login' && validSession(data.sessionId)
               && ((data.type == 'logout' && hasFields(data, base, []))
